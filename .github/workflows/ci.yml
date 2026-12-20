@@ -21,3 +21,5 @@ jobs:
           pip install -r requirements.txt
       - name: Test
         run: python -m pytest -q
+      - name: Rebuild the plots and the results payload
+        run: python -m forecast.report --origins 30 --docs /tmp/docs

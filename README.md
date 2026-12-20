@@ -1,12 +1,32 @@
 # forecast-hourly-temp
 
-Four forecasting baselines for hourly temperature in Cairo, scored properly:
+Four forecasting baselines for hourly temperature in Cairo, with committed plots,
+a FastAPI endpoint and Docker:
 a rolling-origin backtest over a full year of real hourly observations, one day
 of forecasts at a time, sixty origins.
 
 The point is the number at the bottom of the table. Before reaching for a
 model, you need to know what "tomorrow is like today" scores. Here, it scores
 1.17 °C MAE, and that is a hard baseline to beat.
+
+## Results page
+
+https://cleversami9-bit.github.io/forecast-hourly-temp/ — the backtest table,
+error-by-forecast-step, the last week observed versus predicted, and monthly MAE.
+Every plot and number on that page is written by `python -m forecast.report`
+from the committed CSV; nothing is typed by hand.
+
+## Service
+
+```bash
+pip install -r requirements.txt
+uvicorn app:app --reload
+curl -s 'localhost:8000/forecast?hours=6'    # next 6 hours, seasonal naive
+curl -s 'localhost:8000/backtest?origins=30' # the same backtest, on demand
+```
+
+Docker: `docker build -t forecast . && docker run -p 8000:8000 forecast`
+(the image rebuilds the plots at build time and serves the API).
 
 ## Data
 
@@ -62,7 +82,9 @@ What the table says:
   ARIMA, no gradient boosting, no neural net. That is deliberate: this repo
   measures the floor that a future model has to clear.
 - No weather features (humidity, wind, cloud cover), no spatial interpolation,
-  no uncertainty intervals.
+  no uncertainty intervals, and no trained model — the served forecast is the
+  same seasonal-naive rule the backtest scores, so the API cannot be better than
+  the table on the results page.
 
 ## Layout
 
@@ -72,13 +94,15 @@ forecast/baselines.py persistence, moving average, climatology, seasonal naive
 forecast/backtest.py  rolling-origin loop and per-step errors
 forecast/metrics.py   MAE, RMSE, MAPE
 forecast/__main__.py  the CLI table
-tests/                12 tests
+docs/                 results page, committed plots, results.json
+app.py                FastAPI /forecast and /backtest
+tests/                15 tests
 ```
 
 ## Tests
 
 ```bash
-python -m pytest -q     # 12 tests
+python -m pytest -q     # 15 tests
 ```
 
 They check each baseline on synthetic series where the answer is known by

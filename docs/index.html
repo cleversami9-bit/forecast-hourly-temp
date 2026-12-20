@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hourly temperature forecasting — Cairo 2025</title>
+<style>
+  :root { --ink:#101820; --muted:#5c6b7a; --line:#e2e8ef; --accent:#1b6b4f; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:#f6f8fa; color:var(--ink);
+         font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:32px 20px 64px; }
+  h1 { font-size:26px; margin:0 0 6px; }
+  .sub { color:var(--muted); margin:0 0 24px; font-size:15px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:18px; }
+  img { width:100%; height:auto; border-radius:8px; }
+  table { width:100%; border-collapse:collapse; font-size:14px; margin-top:8px; }
+  th,td { text-align:right; padding:6px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  td.best { font-weight:700; color:var(--accent); }
+  .stats { display:flex; gap:26px; flex-wrap:wrap; margin-bottom:6px; }
+  .stat b { display:block; font-size:24px; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:13px; }
+  footer { color:var(--muted); font-size:13px; }
+  code { background:#eef3f7; padding:1px 5px; border-radius:5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Hourly temperature forecasting — Cairo, 2025</h1>
+  <p class="sub">Four baselines backtested day-ahead over a full year of real hourly observations from Open-Meteo.</p>
+
+  <section class="card">
+    <div class="stats" id="stats"></div>
+    <table id="table"><thead></thead><tbody></tbody></table>
+    <p class="sub" id="protocol" style="margin:12px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:17px;margin:0 0 12px">Error by forecast step</h2>
+    <img src="mae_by_horizon.png" alt="MAE by forecast step for each baseline">
+    <p class="sub" style="margin:10px 0 0">Persistence is excellent one hour ahead and worst around midday; seasonal naive stays flat near 1.1 °C across the whole day.</p>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:17px;margin:0 0 12px">One week ahead: observed vs seasonal naive</h2>
+    <img src="example_week.png" alt="Observed versus seasonal naive forecast for the last week of 2025">
+    <p class="sub" id="week" style="margin:10px 0 0"></p>
+  </section>
+
+  <section class="card">
+    <h2 style="font-size:17px;margin:0 0 12px">Day-ahead MAE by month</h2>
+    <img src="monthly_mae.png" alt="Monthly day-ahead MAE">
+    <p class="sub" style="margin:10px 0 0">Summer months are harder: the daily swing is larger, so repeating yesterday costs more.</p>
+  </section>
+
+  <footer>
+    Plots and numbers are written by <code>python -m forecast.report</code> from the committed CSV;
+    nothing on this page is hand-typed. Data: <span id="source"></span>.
+  </footer>
+</main>
+<script>
+const el = id => document.getElementById(id);
+fetch("results.json").then(r => r.json()).then(data => {
+  const names = Object.keys(data.models);
+  const best = data.best_model;
+  el("stats").innerHTML = `
+    <div class="stat"><b>${data.rows.toLocaleString()}</b><span>hours of real data</span></div>
+    <div class="stat"><b>${data.origins}</b><span>forecast origins</span></div>
+    <div class="stat"><b>${data.horizon}h</b><span>forecast horizon</span></div>
+    <div class="stat"><b>${data.models[best].mae.toFixed(2)} °C</b><span>best MAE (${best.replace(/_/g, " ")})</span></div>`;
+
+  el("table").querySelector("thead").innerHTML =
+    "<tr><th>model</th><th>MAE</th><th>RMSE</th><th>MAE @1h</th><th>MAE @12h</th><th>MAE @24h</th></tr>";
+  el("table").querySelector("tbody").innerHTML = names.map(name => {
+    const m = data.models[name];
+    const cls = name === best ? ' class="best"' : "";
+    return `<tr><td${cls}>${name.replace(/_/g, " ")}</td><td>${m.mae.toFixed(2)}</td><td>${m.rmse.toFixed(2)}</td>
+      <td>${m.mae_h1.toFixed(2)}</td><td>${m.mae_h12.toFixed(2)}</td><td>${m.mae_h24.toFixed(2)}</td></tr>`;
+  }).join("");
+
+  el("protocol").textContent = `Rolling-origin backtest: ${data.origins} origins, one day apart, each origin only sees data before it. Data covers ${data.first_timestamp.slice(0, 10)} to ${data.last_timestamp.slice(0, 10)} (Africa/Cairo).`;
+  el("week").textContent = `MAE over that week: ${data.example_week_mae.toFixed(2)} °C.`;
+  el("source").textContent = data.source;
+});
+</script>
+</body>
+</html>

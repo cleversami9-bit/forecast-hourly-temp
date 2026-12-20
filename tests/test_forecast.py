@@ -96,3 +96,33 @@ def test_cli_prints_a_table_and_json():
     payload = json.loads(out_json.stdout)
     assert payload["origins"] == 10
     assert payload["rows"] == 8760
+
+
+def test_report_writes_plots_and_payload(tmp_path):
+    from forecast.report import main as report_main
+    report_main(["--origins", "10", "--docs", str(tmp_path)])
+    for name in ("mae_by_horizon.png", "example_week.png", "monthly_mae.png", "results.json"):
+        assert (tmp_path / name).exists(), f"missing {name}"
+        assert (tmp_path / name).stat().st_size > 1000
+    payload = json.loads((tmp_path / "results.json").read_text())
+    assert payload["best_model"] in payload["models"]
+    assert payload["rows"] == 8760
+
+
+def test_committed_results_page_payload():
+    payload = json.loads((ROOT / "docs" / "results.json").read_text())
+    assert payload["rows"] == 8760
+    assert len(payload["models"]) == 4
+    assert payload["models"][payload["best_model"]]["mae"] < 2.0
+
+
+def test_api_forecast_and_backtest():
+    from fastapi.testclient import TestClient
+    from app import app
+    client = TestClient(app)
+    health = client.get("/health").json()
+    assert health["hours"] == 8760
+    forecast = client.get("/forecast?hours=5").json()
+    assert len(forecast) == 5
+    assert all(-5 < row["temperature_c"] < 55 for row in forecast)
+    assert client.get("/backtest?origins=4").json()["origins"] == 4

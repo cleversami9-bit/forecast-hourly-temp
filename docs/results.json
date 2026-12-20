@@ -1,0 +1,97 @@
+{
+  "rows": 8760,
+  "first_timestamp": "2025-01-01T00:00:00",
+  "last_timestamp": "2025-12-31T23:00:00",
+  "origins": 60,
+  "horizon": 24,
+  "best_model": "seasonal_naive_24h",
+  "models": {
+    "persistence": {
+      "mae": 3.273,
+      "rmse": 3.915,
+      "mae_h1": 0.607,
+      "mae_h12": 4.69,
+      "mae_h24": 1.072
+    },
+    "moving_average_24h": {
+      "mae": 3.223,
+      "rmse": 3.677,
+      "mae_h1": 2.317,
+      "mae_h12": 2.988,
+      "mae_h24": 1.965
+    },
+    "climatology": {
+      "mae": 5.287,
+      "rmse": 5.474,
+      "mae_h1": 4.32,
+      "mae_h12": 5.549,
+      "mae_h24": 4.631
+    },
+    "seasonal_naive_24h": {
+      "mae": 1.165,
+      "rmse": 1.372,
+      "mae_h1": 1.108,
+      "mae_h12": 1.113,
+      "mae_h24": 1.072
+    }
+  },
+  "example_week_mae": 1.257,
+  "monthly": [
+    {
+      "month": 1,
+      "mae": 0.843,
+      "origins": 24
+    },
+    {
+      "month": 2,
+      "mae": 0.977,
+      "origins": 31
+    },
+    {
+      "month": 3,
+      "mae": 2.12,
+      "origins": 31
+    },
+    {
+      "month": 4,
+      "mae": 2.138,
+      "origins": 31
+    },
+    {
+      "month": 5,
+      "mae": 2.349,
+      "origins": 31
+    },
+    {
+      "month": 6,
+      "mae": 1.066,
+      "origins": 31
+    },
+    {
+      "month": 7,
+      "mae": 1.065,
+      "origins": 31
+    },
+    {
+      "month": 8,
+      "mae": 1.204,
+      "origins": 31
+    },
+    {
+      "month": 9,
+      "mae": 0.818,
+      "origins": 31
+    },
+    {
+      "month": 10,
+      "mae": 0.927,
+      "origins": 31
+    },
+    {
+      "month": 11,
+      "mae": 1.262,
+      "origins": 31
+    }
+  ],
+  "source": "Open-Meteo archive API, Cairo (30.04N, 31.24E), 2025, hourly"
+}
