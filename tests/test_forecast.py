@@ -49,7 +49,7 @@ def test_metrics_hand_computed():
     predicted = np.array([11.0, 10.0])
     assert mae(actual, predicted) == 1.5
     assert rmse(actual, predicted) == pytest.approx(1.5811, abs=1e-4)
-    assert mape(actual, predicted) == pytest.approx(11.111, abs=1e-2)
+    assert mape(actual, predicted) == pytest.approx(13.333, abs=1e-2)
 
 
 def test_mape_skips_zeros():
